@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Panadería Merliot</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#3B2314">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Merliot">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div id="offline" class="offline" role="status" hidden>
+    Sin conexión. Puedes seguir llenando; guarda cuando vuelva la señal.
+  </div>
+
+  <!-- ═════════════ ACCESO PRIVADO ═════════════ -->
+  <div id="login" class="login" hidden>
+    <form id="login-form" class="login-card" autocomplete="on">
+      <h1 class="login-title">Panadería Merliot</h1>
+      <p class="login-sub">Escribe tu PIN para entrar.</p>
+      <label class="field">
+        <span>PIN</span>
+        <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" required>
+      </label>
+      <p id="login-error" class="form-error" role="alert" hidden></p>
+      <button id="login-btn" class="btn btn-primary btn-block" type="submit">Entrar</button>
+    </form>
+  </div>
+
+  <!-- ═════════════ APLICACIÓN ═════════════ -->
+  <div id="app" hidden>
+    <header class="app-header">
+      <div class="wrap header-row">
+        <span class="brand">Panadería Merliot</span>
+        <button id="btn-salir" class="btn-link on-dark" type="button">Salir</button>
+      </div>
+    </header>
+
+    <main class="wrap content">
+
+      <!-- ───────── COMPRAS ───────── -->
+      <section id="view-compras" class="view" aria-labelledby="t-compras">
+        <div class="view-head">
+          <h1 id="t-compras" class="view-title">Compras</h1>
+          <button id="compras-limpiar" class="btn-link" type="button">Limpiar todo</button>
+        </div>
+        <div id="compras-aviso" class="notice" hidden>Recuperamos un pedido que no habías guardado.</div>
+        <div class="toolbar">
+          <label class="field">
+            <span>Fecha del pedido</span>
+            <input id="compras-fecha" type="date">
+          </label>
+          <label class="field">
+            <span>Buscar producto</span>
+            <input id="compras-buscar" type="search" placeholder="Ej. dona" autocomplete="off" autocapitalize="off">
+          </label>
+        </div>
+        <div id="compras-grid" class="grid" role="list"></div>
+        <p id="compras-vacio" class="empty" hidden>Ningún producto coincide con la búsqueda.</p>
+        <div class="actionbar">
+          <div class="wrap actionbar-row">
+            <div class="stats">
+              <div id="compras-meta" class="meta">Sin productos</div>
+              <div id="compras-total" class="total">$0.00</div>
+            </div>
+            <button id="compras-guardar" class="btn btn-primary" type="button" disabled>Guardar pedido</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────── VENTAS, DEVOLUCIONES Y CIERRE ───────── -->
+      <section id="view-operaciones" class="view" aria-labelledby="t-oper" hidden>
+        <h1 id="t-oper" class="view-title">Ventas y cierre</h1>
+        <div class="subtabs" role="tablist" aria-label="Operaciones del día">
+          <button class="subtab on" role="tab" data-sub="ventas" aria-selected="true" type="button">Ventas</button>
+          <button class="subtab" role="tab" data-sub="devoluciones" aria-selected="false" type="button">Devoluciones</button>
+          <button class="subtab" role="tab" data-sub="cierre" aria-selected="false" type="button">Cierre</button>
+        </div>
+
+        <!-- Ventas -->
+        <div id="panel-ventas" class="panel" role="tabpanel">
+          <div class="form-card">
+            <div class="toolbar plain">
+              <label class="field">
+                <span>Fecha</span>
+                <input id="ventas-fecha" type="date">
+              </label>
+              <label class="field">
+                <span>Ventas del día ($)</span>
+                <input id="ventas-monto" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+              </label>
+            </div>
+            <p id="ventas-estado" class="hint" aria-live="polite"></p>
+          </div>
+          <div class="stat-grid">
+            <div class="stat"><div class="stat-label">Compra del día</div><div id="ventas-compra" class="stat-value">$0.00</div></div>
+            <div class="stat"><div class="stat-label">Devolución del día</div><div id="ventas-devol" class="stat-value">$0.00</div></div>
+            <div class="stat wide destacado"><div class="stat-label">Ganancia del día</div><div id="ventas-ganancia" class="stat-value">$0.00</div></div>
+          </div>
+          <p class="hint">Ganancia = ventas − compra + devolución.</p>
+          <button id="ventas-guardar" class="btn btn-primary btn-block" type="button">Guardar venta</button>
+        </div>
+
+        <!-- Devoluciones -->
+        <div id="panel-devoluciones" class="panel" role="tabpanel" hidden>
+          <div class="view-head">
+            <p class="hint tight">Cuenta lo que devuelves a la panadería.</p>
+            <button id="devoluciones-limpiar" class="btn-link" type="button">Limpiar todo</button>
+          </div>
+          <div id="devoluciones-aviso" class="notice" hidden>Recuperamos devoluciones que no habías guardado.</div>
+          <div class="toolbar">
+            <label class="field">
+              <span>Fecha</span>
+              <input id="devoluciones-fecha" type="date">
+            </label>
+            <label class="field">
+              <span>Buscar producto</span>
+              <input id="devoluciones-buscar" type="search" placeholder="Ej. budín" autocomplete="off" autocapitalize="off">
+            </label>
+          </div>
+          <div id="devoluciones-grid" class="grid" role="list"></div>
+          <p id="devoluciones-vacio" class="empty" hidden>Ningún producto coincide con la búsqueda.</p>
+          <div class="actionbar">
+            <div class="wrap actionbar-row">
+              <div class="stats">
+                <div id="devoluciones-meta" class="meta">Sin productos</div>
+                <div id="devoluciones-total" class="total">$0.00</div>
+              </div>
+              <button id="devoluciones-guardar" class="btn btn-primary" type="button" disabled>Guardar devoluciones</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cierre -->
+        <div id="panel-cierre" class="panel" role="tabpanel" hidden>
+          <div class="view-head">
+            <p class="hint tight">Cuenta lo que sobra. Solo se guardan los productos con stock.</p>
+            <button id="cierre-limpiar" class="btn-link" type="button">Limpiar todo</button>
+          </div>
+          <div id="cierre-aviso" class="notice" hidden>Recuperamos un conteo que no habías guardado.</div>
+          <div class="toolbar">
+            <label class="field">
+              <span>Fecha</span>
+              <input id="cierre-fecha" type="date">
+            </label>
+            <label class="field">
+              <span>Buscar producto</span>
+              <input id="cierre-buscar" type="search" placeholder="Ej. francés" autocomplete="off" autocapitalize="off">
+            </label>
+          </div>
+          <div id="cierre-grid" class="grid" role="list"></div>
+          <p id="cierre-vacio" class="empty" hidden>Ningún producto coincide con la búsqueda.</p>
+          <div class="actionbar">
+            <div class="wrap actionbar-row">
+              <div class="stats">
+                <div id="cierre-meta" class="meta">Sin productos</div>
+                <div id="cierre-total" class="total">$0.00</div>
+              </div>
+              <button id="cierre-guardar" class="btn btn-primary" type="button" disabled>Guardar cierre</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────── FINANZAS ───────── -->
+      <section id="view-finanzas" class="view" aria-labelledby="t-fin" hidden>
+        <h1 id="t-fin" class="view-title">Finanzas</h1>
+        <div class="form-card">
+          <div class="toolbar plain">
+            <label class="field">
+              <span>Desde</span>
+              <input id="fin-ini" type="date">
+            </label>
+            <label class="field">
+              <span>Hasta</span>
+              <input id="fin-fin" type="date">
+            </label>
+          </div>
+          <div class="chips" role="group" aria-label="Rangos rápidos">
+            <button class="chip" type="button" data-rango="hoy">Hoy</button>
+            <button class="chip" type="button" data-rango="ayer">Ayer</button>
+            <button class="chip" type="button" data-rango="sem">Esta semana</button>
+            <button class="chip" type="button" data-rango="7">Últimos 7 días</button>
+            <button class="chip" type="button" data-rango="mes">Este mes</button>
+            <button class="chip" type="button" data-rango="mes-ant">Mes pasado</button>
+          </div>
+          <button id="fin-consultar" class="btn btn-primary btn-block" type="button">Consultar</button>
+        </div>
+
+        <div id="fin-resultados" hidden>
+          <div id="fin-aviso" class="notice warn" hidden></div>
+          <div id="fin-stale" class="hint" hidden>Cambiaste las fechas. Vuelve a consultar para actualizar.</div>
+          <div class="stat-grid">
+            <div class="stat"><div class="stat-label">Total compras</div><div id="k-compras" class="stat-value">$0.00</div></div>
+            <div class="stat"><div class="stat-label">Total devoluciones</div><div id="k-devol" class="stat-value">$0.00</div></div>
+            <div class="stat"><div class="stat-label">Total ventas</div><div id="k-ventas" class="stat-value">$0.00</div></div>
+            <div class="stat"><div class="stat-label">Ganancia neta</div><div id="k-ganancia" class="stat-value">$0.00</div></div>
+            <div class="stat wide destacado"><div class="stat-label">Saldo a pagar (compras − devoluciones)</div><div id="k-saldo" class="stat-value">$0.00</div></div>
+          </div>
+          <p id="fin-extra" class="hint"></p>
+
+          <details class="detalle">
+            <summary>Ver día por día</summary>
+            <div class="tabla-wrap">
+              <table>
+                <thead><tr><th>Fecha</th><th>Compra</th><th>Devol.</th><th>Ventas</th><th>Ganancia</th></tr></thead>
+                <tbody id="fin-tabla"></tbody>
+              </table>
+            </div>
+          </details>
+
+          <button id="fin-liquidar" class="btn btn-danger btn-block" type="button" disabled>Registrar liquidación</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Secciones">
+      <button class="nav-btn on" data-view="compras" type="button" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>
+        <span>Compras</span>
+      </button>
+      <button class="nav-btn" data-view="operaciones" type="button" aria-current="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 14l2 2 4-4"/></svg>
+        <span>Ventas y cierre</span>
+      </button>
+      <button class="nav-btn" data-view="finanzas" type="button" aria-current="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11"/><path d="M12 20V4"/><path d="M19 20v-6"/></svg>
+        <span>Finanzas</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Capas globales -->
+  <div id="modal" class="modal" hidden>
+    <div id="modal-panel" class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title"></div>
+  </div>
+  <div id="loader" class="loader" hidden role="status" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <span id="loader-text">Cargando…</span>
+  </div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
